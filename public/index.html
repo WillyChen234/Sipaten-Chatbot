@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SIPATEN Seberida - Sistem Informasi Pelayanan Administrasi Terpadu Berbasis WhatsApp Chatbot</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Top Global Navigation Bar -->
+  <header class="top-navbar">
+    <div class="nav-brand">
+      <img src="/assets/sipaten_logo.jpg" alt="Logo SIPATEN" class="brand-logo">
+      <div class="brand-text">
+        <div class="brand-title">
+          SIPATEN <span class="badge-tag">Kecamatan Seberida</span>
+        </div>
+        <div class="brand-sub">Sistem Informasi Pelayanan Administrasi Terpadu • Inovasi Digital 2026</div>
+      </div>
+    </div>
+
+    <!-- View Mode Switcher -->
+    <div class="nav-controls">
+      <div class="view-switcher" role="tablist">
+        <button id="viewBtnSplit" class="view-btn active" onclick="switchView('split')" title="Tampilkan Berdampingan">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="12" y1="3" x2="12" y2="21"/></svg>
+          Demo Split-Screen
+        </button>
+        <button id="viewBtnCitizen" class="view-btn" onclick="switchView('citizen')" title="Fokus WhatsApp Warga">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="3"/><line x1="12" y1="18" x2="12" y2="18.01"/></svg>
+          WhatsApp Warga
+        </button>
+        <button id="viewBtnAdmin" class="view-btn" onclick="switchView('admin')" title="Fokus Portal Petugas">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+          Portal Kecamatan
+        </button>
+      </div>
+
+      <div class="nav-actions">
+        <!-- Button to Connect Real WhatsApp Phone -->
+        <button id="btnRealWaConnect" class="btn-connect-wa" onclick="openWaConnectModal()" title="Hubungkan Nomor WhatsApp Asli (Scan QR)">
+          <span class="wa-dot-indicator" id="waNavDot"></span>
+          <span id="waNavText">📲 Hubungkan WhatsApp Asli</span>
+        </button>
+
+        <button id="btnAudioToggle" class="btn-icon" onclick="toggleAudio()" title="Suara Notifikasi WhatsApp">
+          <span id="audioIcon">🔔</span>
+        </button>
+        <button class="btn-secondary" onclick="resetDemoData()" title="Kembalikan data contoh">
+          🔄 Reset Demo
+        </button>
+        <div class="status-pill online">
+          <span class="status-dot"></span>
+          <span>Bot 24/7 Aktif</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="main-layout view-split" id="mainContainer">
+    
+    <!-- LEFT PANE: WhatsApp Citizen Simulator -->
+    <section class="pane-container pane-left" id="paneCitizen">
+      <div class="pane-header">
+        <div class="pane-title-group">
+          <span class="pane-icon">📱</span>
+          <div>
+            <h3>Simulasi WhatsApp Warga</h3>
+            <p>Interaksi masyarakat dengan Chatbot SIPATEN secara otomatis tanpa antre</p>
+          </div>
+        </div>
+        <div class="quick-preset-dropdown">
+          <select id="quickScenarioSelect" onchange="runScenario(this.value)">
+            <option value="">⚡ Pilih Skenario Uji Coba Cepat...</option>
+            <option value="ajukan_sku">1️⃣ Alur Otomatis: Ajukan SKU Baru</option>
+            <option value="cek_tiket">2️⃣ Cek Status Tiket: SPT-2026-0101</option>
+            <option value="tanya_syarat">3️⃣ Tanya Syarat Surat Usaha</option>
+            <option value="tanya_jam">4️⃣ Tanya Jam Kerja Kantor Camat</option>
+            <option value="reset_chat">🔄 Mulai Ulang Percakapan (Menu)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Phone Frame -->
+      <div class="phone-mockup">
+        <!-- Phone Speaker & Camera Notch -->
+        <div class="phone-top-notch">
+          <div class="phone-speaker"></div>
+          <div class="phone-camera"></div>
+        </div>
+
+        <div class="whatsapp-app">
+          <!-- WhatsApp Top Bar -->
+          <div class="wa-header">
+            <div class="wa-contact-info">
+              <button class="wa-back-btn" onclick="sendQuickMessage('menu')" title="Kembali ke Menu">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+              </button>
+              <div class="wa-avatar-wrap">
+                <img src="/assets/sipaten_avatar.jpg" alt="SIPATEN Bot Avatar" class="wa-avatar">
+                <span class="wa-badge-check" title="Akun Resmi Terverifikasi">✓</span>
+              </div>
+              <div class="wa-meta">
+                <div class="wa-name">
+                  SIPATEN Kec. Seberida
+                  <span class="verified-icon">✓</span>
+                </div>
+                <div class="wa-sub" id="waStatusText">Akun Resmi • Online 24 Jam</div>
+              </div>
+            </div>
+            <div class="wa-actions">
+              <span class="wa-icon" title="Panggilan Suara">📞</span>
+              <span class="wa-icon" title="Panggilan Video">📹</span>
+              <button class="wa-icon-btn" onclick="showBotGuide()" title="Info Bot">ℹ️</button>
+            </div>
+          </div>
+
+          <!-- Notification Toast Bar (shows push event from admin) -->
+          <div id="waPushBanner" class="wa-push-banner" style="display: none;">
+            <div class="push-icon">🔔</div>
+            <div class="push-content" id="waPushContent">Notifikasi dari Kantor Kecamatan</div>
+            <button class="push-close" onclick="hidePushBanner()">✕</button>
+          </div>
+
+          <!-- Chat Messages Scroll Area -->
+          <div class="wa-chat-body" id="waChatBody">
+            <div class="wa-date-badge">HARI INI (PELAYANAN DIGITAL 2026)</div>
+            <div class="wa-security-notice">
+              🔒 Pesan ini terenkripsi dan terhubung langsung ke Server SIPATEN Kantor Camat Seberida, Kab. Indragiri Hulu.
+            </div>
+            
+            <!-- Message Stream Dynamic Container -->
+            <div id="waMessagesList" class="wa-messages-list">
+              <!-- Messages will be rendered here by app.js -->
+            </div>
+
+            <!-- Typing indicator -->
+            <div id="waTypingIndicator" class="wa-typing" style="display: none;">
+              <span class="dot"></span>
+              <span class="dot"></span>
+              <span class="dot"></span>
+              <span class="typing-text">SIPATEN Bot sedang mengetik...</span>
+            </div>
+          </div>
+
+          <!-- Quick Reply Suggestion Chips -->
+          <div class="wa-quick-chips" id="waQuickChips">
+            <!-- Chips rendered dynamically -->
+          </div>
+
+          <!-- Input Bar -->
+          <div class="wa-input-bar">
+            <button class="wa-btn-tool" onclick="insertEmoji('🙏')" title="Emoji">😊</button>
+            <button class="wa-btn-tool" onclick="triggerAttachment()" title="Lampirkan Dokumen KTP/Surat">📎</button>
+            <input type="text" id="waInputMessage" class="wa-input" placeholder="Ketik pesan / pilih angka menu..." autocomplete="off">
+            <button id="waSendBtn" class="wa-send-btn" onclick="sendMessageFromInput()" title="Kirim Pesan">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT PANE: Admin & Camat Dashboard -->
+    <section class="pane-container pane-right" id="paneAdmin">
+      <div class="pane-header">
+        <div class="pane-title-group">
+          <span class="pane-icon">🏛️</span>
+          <div>
+            <h3>Portal Administrasi Kecamatan Seberida</h3>
+            <p>Pemerintah Kabupaten Indragiri Hulu • Panel Verifikasi & Penerbitan Surat Digital</p>
+          </div>
+        </div>
+        <div class="officer-badge">
+          <div class="officer-avatar">WS</div>
+          <div>
+            <div class="officer-name">Wisnu Subroto, S.Sos, M.Si</div>
+            <div class="officer-role">Camat Seberida (Pembina Tk. I - IV/b)</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- KPI Metrics Stats Cards -->
+      <div class="stats-grid">
+        <div class="stat-card total">
+          <div class="stat-meta">
+            <span class="stat-label">Total Permohonan</span>
+            <span class="stat-badge">Via WhatsApp</span>
+          </div>
+          <div class="stat-value" id="statTotal">28</div>
+          <div class="stat-desc">Terekap otomatis di database</div>
+        </div>
+
+        <div class="stat-card pending">
+          <div class="stat-meta">
+            <span class="stat-label">Menunggu Verifikasi</span>
+            <span class="stat-badge orange">Loket</span>
+          </div>
+          <div class="stat-value" id="statPending">3</div>
+          <div class="stat-desc">Perlu diperiksa kelengkapan</div>
+        </div>
+
+        <div class="stat-card process">
+          <div class="stat-meta">
+            <span class="stat-label">Sedang Diproses</span>
+            <span class="stat-badge blue">Kasi / Sekcam</span>
+          </div>
+          <div class="stat-value" id="statInProgress">5</div>
+          <div class="stat-desc">Draf konsep / TTD Camat</div>
+        </div>
+
+        <div class="stat-card completed">
+          <div class="stat-meta">
+            <span class="stat-label">Selesai / Terbit</span>
+            <span class="stat-badge green">Terbit</span>
+          </div>
+          <div class="stat-value" id="statCompleted">18</div>
+          <div class="stat-desc">Notifikasi terkirim ke warga</div>
+        </div>
+
+        <div class="stat-card sop">
+          <div class="stat-meta">
+            <span class="stat-label">Waktu Layanan SOP</span>
+            <span class="stat-badge teal">Standar Mutu</span>
+          </div>
+          <div class="stat-value" id="statAvgTime">3.4 <span class="unit">Mnt</span></div>
+          <div class="stat-desc">Target SOP Proposal: ≤ 4.0 Menit</div>
+        </div>
+
+        <div class="stat-card ikm">
+          <div class="stat-meta">
+            <span class="stat-label">Indeks Kepuasan (IKM)</span>
+            <span class="stat-badge green">Mutu A</span>
+          </div>
+          <div class="stat-value" id="statIkm">95.8 <span class="unit">/100</span></div>
+          <div class="stat-desc">86 Responden • Sangat Puas</div>
+        </div>
+      </div>
+
+      <!-- Admin Applications Manager -->
+      <div class="admin-panel-card">
+        <div class="panel-toolbar">
+          <div class="filter-tabs" id="statusFilterTabs">
+            <button class="filter-tab active" data-status="ALL" onclick="filterApplications('ALL')">Semua Berkas</button>
+            <button class="filter-tab" data-status="MENUNGGU_VERIFIKASI" onclick="filterApplications('MENUNGGU_VERIFIKASI')">⏳ Masuk Baru</button>
+            <button class="filter-tab" data-status="VERIFIKASI_BERKAS" onclick="filterApplications('VERIFIKASI_BERKAS')">🔎 Verifikasi</button>
+            <button class="filter-tab" data-status="TTD_CAMAT" onclick="filterApplications('TTD_CAMAT')">✍️ TTD Camat</button>
+            <button class="filter-tab" data-status="SELESAI" onclick="filterApplications('SELESAI')">✅ Selesai</button>
+          </div>
+
+          <div class="toolbar-right-controls">
+            <select id="villageFilterSelect" onchange="filterVillage(this.value)" class="filter-select">
+              <option value="ALL">🏡 Semua Desa / Kelurahan</option>
+              <option value="Pangkalan Kasai">Pangkalan Kasai</option>
+              <option value="Buluh Rampai">Buluh Rampai</option>
+              <option value="Seresam">Seresam</option>
+              <option value="Titian Resak">Titian Resak</option>
+              <option value="Sibabat">Sibabat</option>
+              <option value="Kelesa">Kelesa</option>
+              <option value="Beligan">Beligan</option>
+              <option value="Bukit Meranti">Bukit Meranti</option>
+              <option value="Petala Bumi">Petala Bumi</option>
+              <option value="Bandar Padang">Bandar Padang</option>
+            </select>
+
+            <button class="btn-report-monthly" onclick="openMonthlyReportModal()" title="Cetak Rekapitulasi Pelayanan Bulanan untuk Camat">
+              📊 Rekap Bulanan Camat
+            </button>
+
+            <div class="search-box">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input type="text" id="searchInput" placeholder="Cari No. Tiket / NIK / Nama..." oninput="handleSearch(this.value)">
+            </div>
+          </div>
+        </div>
+
+        <!-- Table Container -->
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>No. Tiket</th>
+                <th>Waktu Masuk</th>
+                <th>Pemohon & NIK</th>
+                <th>Desa</th>
+                <th>Jenis Layanan</th>
+                <th>Status Pelayanan</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="applicationsTableBody">
+              <!-- Loaded by app.js -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL: Hubungkan WhatsApp Asli (Baileys QR Scan) -->
+  <div id="waConnectModal" class="modal-overlay" style="display: none;">
+    <div class="modal-card wa-connect-card">
+      <div class="modal-header">
+        <div class="modal-title-wrap">
+          <span class="badge-ticket">WhatsApp Multi-Device</span>
+          <h2>Integrasi Nomor WhatsApp Asli</h2>
+        </div>
+        <button class="modal-close-btn" onclick="closeWaConnectModal()">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="wa-connect-grid">
+          <!-- Left: QR Code Display -->
+          <div class="wa-qr-container">
+            <div class="wa-status-box" id="waModalStatusBox">
+              <span class="status-badge-dot" id="waModalDot"></span>
+              <span id="waModalStatusText">Memeriksa status koneksi WhatsApp...</span>
+            </div>
+
+            <!-- QR Code Area -->
+            <div class="qr-canvas-wrap" id="waQrCanvasWrap">
+              <div id="waQrPlaceholder" class="qr-placeholder">
+                <div class="qr-icon-big">📲</div>
+                <p>Klik tombol di bawah untuk menghasilkan QR Code dan menghubungkan nomor WhatsApp Anda.</p>
+              </div>
+              <img id="waQrImg" src="" alt="WhatsApp QR Code" class="wa-qr-img" style="display: none;">
+            </div>
+
+            <div class="qr-actions">
+              <button id="btnGenerateQr" class="btn-primary" onclick="startWhatsAppConnection()">
+                ⚡ Mulai & Tampilkan QR Code
+              </button>
+              <button id="btnLogoutWa" class="btn-secondary-danger" onclick="logoutWhatsAppConnection()" style="display: none;">
+                🚪 Putuskan Tautan (Logout)
+              </button>
+            </div>
+          </div>
+
+          <!-- Right: Instructions and Features -->
+          <div class="wa-instructions-container">
+            <h4 class="instruction-title">📱 Cara Menghubungkan Nomor WhatsApp:</h4>
+            <ol class="step-list">
+              <li>
+                <strong>Buka Aplikasi WhatsApp</strong> di smartphone Anda (bisa nomor dinas atau nomor pribadi).
+              </li>
+              <li>
+                Ketuk <strong>Menu (titik tiga ⋮)</strong> di pojok kanan atas (Android) atau <strong>Pengaturan (Settings)</strong> (iOS).
+              </li>
+              <li>
+                Pilih menu <strong>Perangkat Tertaut (Linked Devices)</strong>.
+              </li>
+              <li>
+                Ketuk tombol <strong>Tautkan Perangkat (Link a Device)</strong>.
+              </li>
+              <li>
+                Arahkan kamera smartphone ke <strong>QR Code di sebelah kiri</strong>.
+              </li>
+            </ol>
+
+            <div class="benefit-box">
+              <div class="benefit-icon">💡</div>
+              <div class="benefit-text">
+                <strong>Setelah Terhubung:</strong><br>
+                Setiap warga yang mengirim pesan ke nomor WhatsApp tersebut akan <strong>langsung dibalas otomatis</strong> oleh bot SIPATEN Seberida 24/7. Notifikasi selesai juga akan langsung terkirim otomatis ke HP pemohon!
+              </div>
+            </div>
+
+            <div class="webhook-info-box">
+              <details>
+                <summary>🌐 Mau pakai WhatsApp Gateway API (Fonnte / Wablas)?</summary>
+                <div class="webhook-details">
+                  <p>Jika Anda memakai layanan Fonnte / Wablas, arahkan Webhook URL Anda ke:</p>
+                  <code class="webhook-url">POST http://&lt;ip-server-anda&gt;:3000/api/webhook/whatsapp</code>
+                  <p style="margin-top: 0.35rem; font-size: 0.725rem; color: #64748b;">Server sudah siap menerima payload pesan teks secara otomatis.</p>
+                </div>
+              </details>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="closeWaConnectModal()">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Detail Permohonan & Verifikasi SOP -->
+  <div id="detailModal" class="modal-overlay" style="display: none;">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title-wrap">
+          <span class="badge-ticket" id="modalTicketBadge">SPT-2026-0000</span>
+          <h2 id="modalServiceTitle">Surat Keterangan Usaha (SKU)</h2>
+        </div>
+        <button class="modal-close-btn" onclick="closeDetailModal()">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="modal-grid">
+          <!-- Left: Data Pemohon -->
+          <div class="modal-section">
+            <h4 class="section-title">👤 Informasi Pemohon</h4>
+            <div class="info-list">
+              <div class="info-item">
+                <span class="label">Nama Lengkap:</span>
+                <span class="value" id="modalFullName">-</span>
+              </div>
+              <div class="info-item">
+                <span class="label">NIK (16 Digit):</span>
+                <span class="value font-mono" id="modalNik">-</span>
+              </div>
+              <div class="info-item">
+                <span class="label">Desa / Kelurahan:</span>
+                <span class="value" id="modalVillage">-</span>
+              </div>
+              <div class="info-item">
+                <span class="label">Nomor WhatsApp:</span>
+                <span class="value font-mono" id="modalPhone">-</span>
+              </div>
+              <div class="info-item" id="modalBusinessRow">
+                <span class="label">Nama Usaha:</span>
+                <span class="value" id="modalBusinessName">-</span>
+              </div>
+              <div class="info-item">
+                <span class="label">Keperluan:</span>
+                <span class="value" id="modalPurpose">-</span>
+              </div>
+              <div class="info-item">
+                <span class="label">Waktu Pengajuan:</span>
+                <span class="value" id="modalSubmittedAt">-</span>
+              </div>
+            </div>
+
+            <h4 class="section-title" style="margin-top: 1.25rem;">📎 Berkas Persyaratan Terlampir</h4>
+            <div class="attachments-list" id="modalAttachmentsList">
+              <!-- Rendered dynamically -->
+            </div>
+          </div>
+
+          <!-- Right: Alur Proses & Verifikasi -->
+          <div class="modal-section workflow-box">
+            <h4 class="section-title">⚙️ Alur Verifikasi Sesuai SOP Kecamatan</h4>
+            
+            <!-- Current Status Alert -->
+            <div class="current-status-alert" id="modalStatusAlert">
+              <div class="alert-label">STATUS TERKINI:</div>
+              <div class="alert-status" id="modalCurrentStatusText">MENUNGGU VERIFIKASI</div>
+            </div>
+
+            <!-- SOP Step Controls -->
+            <div class="workflow-actions-panel">
+              <div class="workflow-step-desc">
+                Pilih aksi untuk memperbarui status permohonan. Perubahan akan <strong>langsung memicu notifikasi otomatis ke WhatsApp warga</strong>:
+              </div>
+
+              <div class="action-buttons-group">
+                <button class="btn-step btn-step-verify" onclick="updateCurrentAppStatus('VERIFIKASI_BERKAS', 'Berkas KTP dan Surat Pengantar dinyatakan lengkap dan valid.')">
+                  1️⃣ Verifikasi & Validasi Berkas (Loket)
+                </button>
+                <button class="btn-step btn-step-draft" onclick="updateCurrentAppStatus('PENYUSUNAN_DRAF', 'Draf konsep surat pengantar telah selesai disusun oleh Kasi Pelayanan.')">
+                  2️⃣ Konsep & Susun Draf Surat (Kasi)
+                </button>
+                <button class="btn-step btn-step-sign" onclick="updateCurrentAppStatus('TTD_CAMAT', 'Draf surat telah diperiksa Sekcam dan menunggu tanda tangan Camat.')">
+                  3️⃣ Naikkan Tanda Tangan Camat
+                </button>
+                <button class="btn-step btn-step-complete" onclick="updateCurrentAppStatus('SELESAI', 'Surat telah selesai ditandatangani Camat Seberida dan siap diambil/diunduh.')">
+                  🎉 Terbitkan Dokumen & Notifikasi Selesai
+                </button>
+              </div>
+
+              <!-- Rejection button -->
+              <div class="reject-box">
+                <button class="btn-reject" onclick="toggleRejectForm()">
+                  ❌ Tolak / Minta Perbaikan Berkas
+                </button>
+                <div id="rejectForm" style="display: none; margin-top: 0.5rem;">
+                  <textarea id="rejectReason" class="input-textarea" placeholder="Tuliskan alasan penolakan atau berkas yang kurang..."></textarea>
+                  <button class="btn-danger-submit" onclick="submitRejection()">Kirim Penolakan ke WhatsApp Warga</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- History Timeline -->
+            <h4 class="section-title" style="margin-top: 1.25rem;">📜 Log Riwayat Pelayanan</h4>
+            <div class="timeline-log" id="modalTimelineLog">
+              <!-- Loaded dynamically -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="closeDetailModal()">Tutup</button>
+        <button class="btn-print-letter" onclick="openPrintPreview()">
+          🖨️ Pratinjau & Cetak Surat Resmi (Kop Kecamatan)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Cetak Surat Resmi Kecamatan Seberida -->
+  <div id="printModal" class="modal-overlay" style="display: none;">
+    <div class="modal-card print-card">
+      <div class="modal-header">
+        <div class="modal-title-wrap">
+          <span class="badge-ticket">Draf Surat Resmi</span>
+          <h2>Pratinjau Dokumen Pelayanan SIPATEN</h2>
+        </div>
+        <button class="modal-close-btn" onclick="closePrintPreview()">✕</button>
+      </div>
+
+      <div class="modal-body print-preview-body">
+        <!-- Official Government Letter Format -->
+        <div class="official-letter" id="officialLetterDoc">
+          <!-- Kop Surat -->
+          <div class="letter-kop">
+            <div class="kop-emblem">
+              <img src="/assets/sipaten_logo.jpg" alt="Lambang Kabupaten Indragiri Hulu" class="kop-logo-img">
+            </div>
+            <div class="kop-text">
+              <h3>PEMERINTAH KABUPATEN INDRAGIRI HULU</h3>
+              <h2>KECAMATAN SEBERIDA</h2>
+              <p>Jalan Lintas Timur, Kelurahan Pangkalan Kasai, Kode Pos 29371</p>
+              <p class="kop-email">Surel: kecamatan.seberida@inhukab.go.id • Laman: inhukab.go.id</p>
+            </div>
+          </div>
+          <div class="kop-divider"></div>
+
+          <!-- Nomor Surat & Judul -->
+          <div class="letter-header-content">
+            <h3 class="letter-title" id="letterTitleText">SURAT KETERANGAN USAHA</h3>
+            <p class="letter-number" id="letterNumberText">Nomor: 503/KEC-SBD/SKU/X/2026/042</p>
+          </div>
+
+          <!-- Isi Surat -->
+          <div class="letter-body">
+            <p>Yang bertanda tangan di bawah ini Camat Seberida Kabupaten Indragiri Hulu, menerangkan bahwa:</p>
+            
+            <table class="letter-data-table">
+              <tr>
+                <td style="width: 180px;">Nama Lengkap</td>
+                <td style="width: 20px;">:</td>
+                <td><strong id="printName">Ahmad Fauzi</strong></td>
+              </tr>
+              <tr>
+                <td>NIK</td>
+                <td>:</td>
+                <td><span id="printNik" class="font-mono">1404051203920001</span></td>
+              </tr>
+              <tr>
+                <td>Desa / Kelurahan</td>
+                <td>:</td>
+                <td><span id="printVillage">Pangkalan Kasai</span></td>
+              </tr>
+              <tr>
+                <td>Kecamatan</td>
+                <td>:</td>
+                <td>Seberida</td>
+              </tr>
+              <tr>
+                <td>Kabupaten</td>
+                <td>:</td>
+                <td>Indragiri Hulu, Riau</td>
+              </tr>
+              <tr id="printBusinessRow">
+                <td>Bidang / Nama Usaha</td>
+                <td>:</td>
+                <td><strong id="printBusinessName">Toko Sembako Berkah Jaya</strong></td>
+              </tr>
+              <tr>
+                <td>Keterangan / Keperluan</td>
+                <td>:</td>
+                <td><span id="printPurpose">Penerbitan surat keterangan untuk keperluan administrasi usaha.</span></td>
+              </tr>
+            </table>
+
+            <p style="margin-top: 1rem;">
+              Berdasarkan pemeriksaan berkas dan surat pengantar yang disampaikan melalui Sistem Informasi Pelayanan Administrasi Terpadu Kecamatan (SIPATEN), nama tersebut di atas benar merupakan warga Kecamatan Seberida dan menjalankan kegiatan usaha sebagaimana tercantum.
+            </p>
+            <p>
+              Demikian surat keterangan ini diberikan kepada yang bersangkutan untuk dapat dipergunakan sebagaimana mestinya.
+            </p>
+          </div>
+
+          <!-- Tanda Tangan & QR Code TTE -->
+          <div class="letter-signature-wrap">
+            <div class="letter-qrcode-box">
+              <div class="qr-box">
+                <div class="qr-mockup">
+                  <svg width="70" height="70" viewBox="0 0 100 100" fill="#064e3b">
+                    <rect x="10" y="10" width="25" height="25" />
+                    <rect x="65" y="10" width="25" height="25" />
+                    <rect x="10" y="65" width="25" height="25" />
+                    <rect x="45" y="10" width="10" height="10" />
+                    <rect x="45" y="30" width="10" height="10" />
+                    <rect x="10" y="45" width="10" height="10" />
+                    <rect x="30" y="45" width="10" height="10" />
+                    <rect x="50" y="50" width="20" height="20" />
+                    <rect x="75" y="45" width="15" height="15" />
+                    <rect x="75" y="75" width="15" height="15" />
+                  </svg>
+                </div>
+              </div>
+              <div class="qr-caption">
+                <strong>Verifikasi Dokumen Digital</strong><br>
+                SIPATEN-SEBERIDA-2026<br>
+                TTE Terverifikasi BSrE
+              </div>
+            </div>
+
+            <div class="signature-box">
+              <p>Dikeluarkan di: Seberida</p>
+              <p>Pada Tanggal: <span id="printDate">11 Oktober 2026</span></p>
+              <p style="margin-top: 0.5rem;"><strong>CAMAT SEBERIDA,</strong></p>
+              <div class="camat-seal-box">
+                <span class="digital-stamp">TERTANDA DIGITAL</span>
+              </div>
+              <p class="camat-name"><strong>WISNU SUBROTO, S.Sos, M.Si</strong></p>
+              <p class="camat-rank">Pembina Tingkat I (IV/b)</p>
+              <p class="camat-nip">NIP. 19760314 200112 1 005</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="closePrintPreview()">Kembali</button>
+        <button class="btn-primary" onclick="printOfficialDoc()">🖨️ Cetak / Simpan PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Document Image Lightbox Modal -->
+  <div id="imageLightbox" class="modal-overlay" style="display: none;" onclick="closeLightbox()">
+    <div class="lightbox-content" onclick="event.stopPropagation()">
+      <button class="lightbox-close" onclick="closeLightbox()">✕</button>
+      <img id="lightboxImg" src="" alt="Lampiran Berkas" class="lightbox-img">
+      <div id="lightboxCaption" class="lightbox-caption">Foto Berkas</div>
+    </div>
+  </div>
+
+  <!-- MODAL: Laporan Rekapitulasi Bulanan Camat (Untuk Laporan PKL & Instansi) -->
+  <div id="monthlyReportModal" class="modal-overlay" style="display: none;">
+    <div class="modal-card print-card" style="max-width: 900px;">
+      <div class="modal-header">
+        <div class="modal-title-wrap">
+          <span class="badge-ticket">Rekapitulasi PKL & Dinas</span>
+          <h2>Laporan Bulanan Pelayanan SIPATEN Kecamatan</h2>
+        </div>
+        <button class="modal-close-btn" onclick="closeMonthlyReportModal()">✕</button>
+      </div>
+
+      <div class="modal-body print-preview-body">
+        <div class="official-letter" id="monthlyReportDoc">
+          <!-- Kop Surat -->
+          <div class="letter-kop">
+            <div class="kop-emblem">
+              <img src="/assets/sipaten_logo.jpg" alt="Lambang Kabupaten Indragiri Hulu" class="kop-logo-img">
+            </div>
+            <div class="kop-text">
+              <h3>PEMERINTAH KABUPATEN INDRAGIRI HULU</h3>
+              <h2>KECAMATAN SEBERIDA</h2>
+              <p>Jalan Lintas Timur, Kelurahan Pangkalan Kasai, Kode Pos 29371</p>
+              <p class="kop-email">Surel: kecamatan.seberida@inhukab.go.id • Laman: inhukab.go.id</p>
+            </div>
+          </div>
+          <div class="kop-divider"></div>
+
+          <div class="letter-header-content">
+            <h3 class="letter-title">LAPORAN REKAPITULASI PELAYANAN ADMINISTRASI TERPADU KECAMATAN (SIPATEN)</h3>
+            <p class="letter-number">Periode: <strong>Bulan Oktober 2026</strong> • Berbasis Otomasi WhatsApp Chatbot</p>
+          </div>
+
+          <div class="letter-body">
+            <p>
+              Berikut ini adalah rekapitulasi data pelayanan administrasi terpadu masyarakat pada Kantor Camat Seberida, Kabupaten Indragiri Hulu melalui implementasi sistem inovasi digital WhatsApp Chatbot SIPATEN:
+            </p>
+
+            <!-- Ringkasan Statistik Utama -->
+            <div class="report-summary-boxes" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.5rem; margin: 1rem 0; font-family: sans-serif;">
+              <div style="border: 1px solid #cbd5e1; padding: 0.5rem; text-align: center; border-radius: 4px;">
+                <div style="font-size: 0.7rem; color: #64748b;">TOTAL MASUK</div>
+                <div style="font-size: 1.25rem; font-weight: bold; color: #0f172a;" id="repTotal">28 Berkas</div>
+              </div>
+              <div style="border: 1px solid #cbd5e1; padding: 0.5rem; text-align: center; border-radius: 4px;">
+                <div style="font-size: 0.7rem; color: #64748b;">SELESAI TERBIT</div>
+                <div style="font-size: 1.25rem; font-weight: bold; color: #15803d;" id="repCompleted">18 Berkas</div>
+              </div>
+              <div style="border: 1px solid #cbd5e1; padding: 0.5rem; text-align: center; border-radius: 4px;">
+                <div style="font-size: 0.7rem; color: #64748b;">WAKTU RATA-RATA</div>
+                <div style="font-size: 1.25rem; font-weight: bold; color: #0284c7;">3.4 Menit</div>
+              </div>
+              <div style="border: 1px solid #cbd5e1; padding: 0.5rem; text-align: center; border-radius: 4px;">
+                <div style="font-size: 0.7rem; color: #64748b;">INDEKS KEPUASAN (IKM)</div>
+                <div style="font-size: 1.25rem; font-weight: bold; color: #059669;">95.8 (Mutu A)</div>
+              </div>
+            </div>
+
+            <!-- Tabel Sebaran Layanan per Desa -->
+            <h4 style="font-family: sans-serif; font-size: 0.85rem; margin: 1rem 0 0.35rem 0; border-bottom: 1px solid #000; padding-bottom: 2px;">
+              I. REKAPITULASI PELAYANAN MENURUT DESA / KELURAHAN
+            </h4>
+            <table class="data-table" style="font-size: 0.8rem; border: 1px solid #000; width: 100%; border-collapse: collapse;">
+              <thead>
+                <tr style="background: #f1f5f9; border-bottom: 1px solid #000;">
+                  <th style="padding: 4px 8px; border: 1px solid #000;">No</th>
+                  <th style="padding: 4px 8px; border: 1px solid #000;">Desa / Kelurahan</th>
+                  <th style="padding: 4px 8px; border: 1px solid #000; text-align: center;">SKU</th>
+                  <th style="padding: 4px 8px; border: 1px solid #000; text-align: center;">SKD</th>
+                  <th style="padding: 4px 8px; border: 1px solid #000; text-align: center;">SKTM</th>
+                  <th style="padding: 4px 8px; border: 1px solid #000; text-align: center;">IUMK</th>
+                  <th style="padding: 4px 8px; border: 1px solid #000; text-align: center;">Total Berkas</th>
+                </tr>
+              </thead>
+              <tbody id="reportVillageTableBody">
+                <!-- Loaded dynamically by app.js -->
+              </tbody>
+            </table>
+
+            <h4 style="font-family: sans-serif; font-size: 0.85rem; margin: 1rem 0 0.35rem 0; border-bottom: 1px solid #000; padding-bottom: 2px;">
+              II. KESIMPULAN PENERAPAN INOVASI CHATBOT SIPATEN
+            </h4>
+            <p style="font-size: 0.85rem; line-height: 1.4; margin-top: 0.25rem;">
+              Implementasi WhatsApp Chatbot pada Kantor Camat Seberida telah memangkas waktu pelayanan dari rata-rata <strong>1–2 hari kerja menjadi rata-rata 3.4 menit</strong> untuk penerbitan surat secara online, dengan tingkat kepuasan masyarakat mencapai <strong>95.8% (Sangat Baik)</strong>. Laporan ini merupakan bagian dari evaluasi operasional dan dokumentasi Praktik Kerja Lapangan (PKL).
+            </p>
+          </div>
+
+          <!-- Tanda Tangan Camat -->
+          <div class="letter-signature-wrap" style="margin-top: 1.5rem;">
+            <div style="font-family: sans-serif; font-size: 0.75rem; color: #475569;">
+              <strong>Verifikasi Dokumen:</strong><br>
+              SIPATEN-SEBERIDA-LAPORAN-X-2026<br>
+              TTE Terverifikasi Camat Seberida
+            </div>
+
+            <div class="signature-box">
+              <p>Seberida, 11 Oktober 2026</p>
+              <p style="margin-top: 0.35rem;"><strong>CAMAT SEBERIDA,</strong></p>
+              <div class="camat-seal-box" style="height: 50px;">
+                <span class="digital-stamp">TERTANDA DIGITAL</span>
+              </div>
+              <p class="camat-name"><strong>WISNU SUBROTO, S.Sos, M.Si</strong></p>
+              <p class="camat-rank">Pembina Tingkat I (IV/b)</p>
+              <p class="camat-nip">NIP. 19760314 200112 1 005</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="closeMonthlyReportModal()">Tutup</button>
+        <button class="btn-primary" onclick="printMonthlyReport()">🖨️ Cetak Rekapitulasi Laporan</button>
+      </div>
+    </div>
+  </div>
+
+  <audio id="audioDing" preload="auto">
+    <source src="data:audio/wav;base64,UklGRl9vT19XQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YU9vT18A/38A/38A/38A/38A/38A/38A/38A/38A/38A/38A/38A/38A/38A/38A/38A/38A/38A/38A/38A/38A/38A/38A/38A/38A/38A/38A/38A/38A/38A/38A/38A/38A/38A/38A/38A/38A/38A/38A/38A/38A/38A/38A" type="audio/wav">
+  </audio>
+
+  <script src="app.js"></script>
+</body>
+</html>

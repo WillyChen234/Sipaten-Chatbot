@@ -1,0 +1,31 @@
+# Dependencies
+node_modules/
+__pycache__/
+*.pyc
+
+# Environment & logs
+.env
+.env.*
+*.log
+npm-debug.log*
+
+# WhatsApp session credentials (sensitive)
+data/auth_baileys/
+
+# Runtime uploaded media
+public/uploads/
+
+# Laporan & Presentasi PKL (non-aplikasi)
+*.docx
+*.pdf
+*.pptx
+*.py
+LAPORAN_PKL_SIPATEN.md
+doc_images/
+ppt_assets/
+usu_logo.png
+
+# OS & temporary Office lock files
+.DS_Store
+Thumbs.db
+~$*
